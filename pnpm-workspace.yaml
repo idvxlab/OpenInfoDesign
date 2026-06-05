@@ -1,0 +1,9 @@
+allowBuilds:
+  esbuild: set this to true or false
+  msgpackr-extract: set this to true or false
+# pnpm workspace configuration.
+# `onlyBuiltDependencies` whitelists native packages that may run install
+# scripts (replaces the older `allowBuilds`).
+onlyBuiltDependencies:
+  - esbuild
+  - msgpackr-extract

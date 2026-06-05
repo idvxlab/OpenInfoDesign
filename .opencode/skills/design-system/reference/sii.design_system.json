@@ -1,0 +1,176 @@
+{
+  "schema_version": "1.0.0",
+  "runId": "reference-sii-2026-05",
+  "mode": "extension",
+  "derived_from": {
+    "brand_lock": "research/brand_lock.md",
+    "evidence":   "research/evidence.json",
+    "brief":      "brief.json"
+  },
+  "system_thesis": "Build a complete brand application system around the existing official 上海创智学院 mark — extension, not replacement. The system speaks 'academic + innovative + future-forward': clean academic blue, deep ink, restrained whitespace, scientific-poster typography, and a frontier-signal motif that supports the official wordmark without competing with it.",
+  "palette": {
+    "tokens": [
+      {
+        "name": "brand-blue",
+        "hex": "#0168b7",
+        "role": "primary",
+        "usage_pct_max": 60,
+        "notes": "Official anchor — from sii.edu.cn CSS --mainColor: #0168B7. Used for headlines, accent shapes, links, and identity surfaces."
+      },
+      {
+        "name": "deep-ink",
+        "hex": "#0a1a2f",
+        "role": "text",
+        "usage_pct_max": null,
+        "notes": "Primary text color. Also used for dark-mode backgrounds and monolith signage. Pure black #000 is too harsh."
+      },
+      {
+        "name": "paper",
+        "hex": "#f7f8fa",
+        "role": "surface",
+        "usage_pct_max": null,
+        "notes": "Primary surface (page background, stationery). Slightly cooler than pure white to pair with brand-blue."
+      },
+      {
+        "name": "cool-grey",
+        "hex": "#6b7785",
+        "role": "secondary",
+        "usage_pct_max": 25,
+        "notes": "Secondary text, dividers, meta data, blueprint lines, monospaced data strips."
+      },
+      {
+        "name": "soft-grey",
+        "hex": "#e5e8ed",
+        "role": "surface",
+        "usage_pct_max": 30,
+        "notes": "Card surfaces, sub-frames, swatch chips, table rules."
+      },
+      {
+        "name": "academic-gold",
+        "hex": "#e8b23a",
+        "role": "accent",
+        "usage_pct_max": 5,
+        "notes": "Disciplined accent for awards, highlights, monogram chips. Never as background flood."
+      }
+    ],
+    "contrast_rules": [
+      "Body text on paper: deep-ink #0A1A2F on paper #F7F8FA (AAA).",
+      "Headlines on brand-blue: paper #F7F8FA only — never grey on blue.",
+      "Academic-gold #E8B23A is ALWAYS paired with deep-ink for legibility (gold on white is illegible).",
+      "Cool-grey #6B7785 only for captions / meta — never for primary headlines."
+    ],
+    "do_not": [
+      "Do not introduce a second blue or 'sky blue' — #0168B7 is the only blue.",
+      "Do not use rainbow gradients or holographic foil.",
+      "Do not flood more than 5% of any composition with academic-gold.",
+      "Do not use pure black #000 for text — use deep-ink #0A1A2F instead."
+    ]
+  },
+  "typography": {
+    "stack_cjk":   ["Source Han Sans CN", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "system-ui", "sans-serif"],
+    "stack_latin": ["Montserrat", "Inter", "system-ui", "sans-serif"],
+    "stack_mono":  ["JetBrains Mono", "IBM Plex Mono", "ui-monospace", "monospace"],
+    "roles": {
+      "display":  { "family": "Source Han Sans CN Bold / Montserrat Bold",      "weight": "700", "size_px_at_1024x1792": "112-140", "use": "poster hero headline" },
+      "headline": { "family": "Source Han Sans CN Medium / Montserrat SemiBold", "weight": "600", "size_px_at_1024x1792": "56-80",   "use": "section heading, signage primary line" },
+      "subhead":  { "family": "Source Han Sans CN Regular / Montserrat Medium",  "weight": "500", "size_px_at_1024x1792": "32-40",   "use": "kicker, signage secondary line" },
+      "body":     { "family": "Source Han Sans CN Regular / Montserrat Regular", "weight": "400", "size_px_at_1024x1792": "20-24",   "use": "supporting copy, stationery letter body" },
+      "caption":  { "family": "Source Han Sans CN Regular / Montserrat Regular", "weight": "400", "size_px_at_1024x1792": "14-18",   "use": "footer meta, swatch labels" },
+      "mono":     { "family": "JetBrains Mono",                                  "weight": "400", "size_px_at_1024x1792": "14-18",   "use": "data strips, room codes, coordinates, date/location" }
+    },
+    "cjk_punctuation": "Full-width comma 「，」, period 「。」, colon 「：」, quotes 「」. Thin space around mixed Latin tokens (e.g. 'AI 领军人才').",
+    "lockup_rule": "Bilingual lockup vertically stacked: top line 上海创智学院 (CJK display weight), under-line Shanghai Innovation Institute (Latin SemiBold, letter-spaced 0.04em). Never set the English name above the Chinese."
+  },
+  "grid": {
+    "poster_1024x1792": { "columns": 6,  "outer_margin_px": [80, 80, 96, 64],   "gutter_px": 24 },
+    "social_1024x1024": { "columns": 4,  "outer_margin_px": [80, 80, 80, 80],   "gutter_px": 24 },
+    "banner_1792x1024": { "columns": 12, "outer_margin_px": [80, 128, 80, 128], "gutter_px": 24 }
+  },
+  "motif_system": {
+    "name": "Frontier Signal Grid 前沿信号网格",
+    "description": "An auxiliary graphic language — NOT a competing mark — composed of: (a) thin blueprint-grade rule lines on a 12-column grid; (b) monospaced 'coordinate' tags such as [N31.18 / E121.43] referencing the campus at 徐汇华发路699弄3号; (c) modular project-card frames; (d) bracketed tag chips like 「创智·前沿」「SII · TechFest」; (e) data ribbons with monospaced numerals echoing research-poster aesthetics. The motif supports the official mark and never replaces it.",
+    "do": [
+      "Use the grid as ambient structure, never as the focal point.",
+      "Render bracketed chips in deep-ink on paper, or paper on brand-blue.",
+      "Allow generous whitespace; the system should breathe, not crowd.",
+      "Treat monospaced coord tags as factual punctuation, not decoration."
+    ],
+    "do_not": [
+      "Do not draw neural-net node clusters, glowing brains, or honeycombs.",
+      "Do not turn the motif into a sealed badge that competes with the official wordmark.",
+      "Do not over-use the bracket chip — at most two per composition.",
+      "Do not render the grid as a foreground layer; it is ambient."
+    ]
+  },
+  "imagery_strategy": {
+    "approach": "Lead with composed type and the official mark; use Research campus photos only as supporting context inside image_edit prompts (never as cropped final hero without composition).",
+    "photo_treatment": "Cool blue-grey grade, restrained contrast, no Instagram filters. Reference photos may be desaturated or color-graded toward the brand-blue family.",
+    "no_stock_cliches": [
+      "No glowing brains, no abstract neural networks.",
+      "No holographic UI screens or 'AI dashboard' mockups.",
+      "No hands-typing-on-keyboard hero shots.",
+      "No city-skyline-with-lens-flare.",
+      "No identifiable human faces — use back-of-head, hands, or silhouette framings."
+    ]
+  },
+  "voice": {
+    "register": "academic + innovative + future-forward",
+    "principle_keywords": [
+      "以学生为中心",
+      "以前沿为牵引",
+      "培养中国AI领军人才",
+      "Shanghai Innovation Institute",
+      "student-led",
+      "project-based"
+    ],
+    "do_say": [
+      "开启改变世界的征途",
+      "Innovation begins where students lead",
+      "创智 · TechFest",
+      "Student-led · Project-based · Frontier-driven",
+      "走进创智 Walk into Innovation"
+    ],
+    "do_not_say": [
+      "赋能未来",
+      "颠覆式创新",
+      "Empowering tomorrow's leaders",
+      "leveraging synergies",
+      "next-generation paradigm"
+    ]
+  },
+  "lockup": {
+    "string_zh": "上海创智学院",
+    "string_en": "Shanghai Innovation Institute",
+    "clear_space_px": 32,
+    "placement_rules": [
+      "Bilingual stack: CJK on top line (display weight), Latin under-line (lighter weight, letter-spaced 0.04em).",
+      "Top-left of posters, aligned to the column grid at 80 px from the left edge.",
+      "Bottom-right of social cards, in paper-color when background is brand-blue.",
+      "Never set the English name above the Chinese.",
+      "Never crop, distort, or recolor the official mark sourced via image_edit."
+    ]
+  },
+  "asset_usage_policy": {
+    "do_not_replace_asset_ids": [
+      "official-logo",
+      "official-logo-page-screenshot"
+    ],
+    "preferred_tool": "image_edit",
+    "image_generate_use_when": "Only acceptable when a deliverable explicitly does NOT reference any official asset (e.g. abstract motif moodboard, typographic-only specimen). Even then, prefer image_edit using the logo as compositional anchor whenever a sensible composition exists."
+  },
+  "do_not_use": [
+    "赋能未来",
+    "颠覆式创新",
+    "leveraging synergies",
+    "next-generation paradigm",
+    "Empowering tomorrow's leaders",
+    "AI brain",
+    "neural net glow",
+    "circuit board background",
+    "hexagonal honeycomb pattern",
+    "holographic foil",
+    "lens flare hero shot",
+    "Lorem ipsum",
+    "Sample Headline"
+  ]
+}

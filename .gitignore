@@ -1,0 +1,47 @@
+# ---- dependencies -----------------------------------------------------------
+node_modules/
+.pnp
+.pnp.js
+
+# ---- builds / typecheck cache ----------------------------------------------
+dist/
+build/
+.next/
+out/
+*.tsbuildinfo
+
+# ---- environment / secrets --------------------------------------------------
+.env
+.env.*
+!.env.example
+
+# ---- OS / editor cruft -----------------------------------------------------
+.DS_Store
+Thumbs.db
+*.log
+
+# ---- OpenCode runtime auth (per-user) --------------------------------------
+.opencode/auth.json
+
+# ---- Runtime working dirs (per-run scratch space) --------------------------
+# .design-harness/ holds intermediate state for every run. We do NOT commit
+# scratch state — only the curated "final/" bundles under outputs/runs/.
+.design-harness/
+
+# ---- Outputs ---------------------------------------------------------------
+# We DO commit the canonical SII brand-identity deliverable
+# (outputs/runs/2026-05-19T16-53-30-885Z/) and the sii-replay package.
+# Test / legacy / earlier-iteration runs are NOT committed.
+outputs/_legacy/
+outputs/_tests/
+outputs/runs/2026-05-18T15-46-55-605Z/
+outputs/runs/2026-05-18T17-19-12-119Z/
+outputs/runs/2026-05-18T23-42-00-423Z/
+outputs/runs/2026-05-19T09-19-36-453Z/
+outputs/runs/2026-05-19T11-37-37-648Z/
+outputs/runs/2026-05-19T11-58-23-969Z/
+outputs/runs/2026-05-19T16-42-49-031Z/
+
+# Large image caches inside any preserved run
+outputs/**/cache/
+outputs/**/.tmp/

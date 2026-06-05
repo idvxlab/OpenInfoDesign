@@ -1,0 +1,48 @@
+{
+  "name": "ai-design-harness",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OpenCode multi-agent AI Design Harness: a Primary + Research/Planner/Designer/Critic subagent system for brand & graphic design tasks.",
+  "type": "module",
+  "scripts": {
+    "start": "bin/start.sh",
+    "design:run": "tsx harness/run.ts",
+    "design:demo": "tsx harness/run.ts \"请为创智学院做一套品牌形象设计\"",
+    "replay:build": "tsx scripts/build_replay.ts",
+    "smoke": "tsx scripts/smoke-test.ts",
+    "live-probe": "DESIGN_IMAGE_BACKEND=codex tsx scripts/live-probe.ts",
+    "deck:figures": "DESIGN_IMAGE_BACKEND=codex tsx scripts/generate_tech_slides.ts",
+    "deck:pptx": "tsx scripts/build_pptx.ts",
+    "deck:build": "DESIGN_IMAGE_BACKEND=codex tsx scripts/generate_tech_slides.ts && tsx scripts/build_pptx.ts",
+    "validate-image-tools": "DESIGN_IMAGE_BACKEND=codex tsx scripts/validate_image_tools.ts",
+    "validate-research-asset-format": "tsx scripts/validate_research_asset_format.ts",
+    "validate-research-asset-quality": "tsx scripts/validate_research_asset_quality.ts",
+    "validate-research-asset-discover": "tsx scripts/validate_research_asset_discover.ts",
+    "validate-research-asset-validate": "tsx scripts/validate_research_asset_validate.ts",
+    "validate-research-fetch": "tsx scripts/validate_research_fetch.ts",
+    "validate-research-all": "tsx scripts/validate_research_asset_format.ts && tsx scripts/validate_research_asset_quality.ts && tsx scripts/validate_research_asset_discover.ts && tsx scripts/validate_research_asset_validate.ts && tsx scripts/validate_research_fetch.ts",
+    "validate-design-system-schema": "tsx scripts/validate_design_system_schema.ts",
+    "validate-artifact-lint-design-system": "tsx scripts/validate_artifact_lint_design_system.ts",
+    "validate-planner-handoff": "tsx scripts/validate_planner_handoff.ts",
+    "validate-bus-communication": "tsx scripts/validate_bus_communication.ts",
+    "validate-design-system-preference": "tsx scripts/validate_design_system_preference.ts",
+    "validate-brand-positioning": "tsx scripts/validate_brand_positioning.ts",
+    "validate-design-system-all": "tsx scripts/validate_design_system_schema.ts && tsx scripts/validate_artifact_lint_design_system.ts && tsx scripts/validate_planner_handoff.ts && tsx scripts/validate_bus_communication.ts && tsx scripts/validate_design_system_preference.ts && tsx scripts/validate_brand_positioning.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@opencode-ai/plugin": "^1.15.4",
+    "@opencode-ai/sdk": "^1.15.4",
+    "p-limit": "^6.2.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "pptxgenjs": "^4.0.1",
+    "tsx": "^4.20.0",
+    "typescript": "^5.8.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
