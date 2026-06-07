@@ -29,10 +29,16 @@ Load skills:
 - `design-system` (the must-use authoring guide; do NOT load if loading fails — fall back to brand-identity)
 - `critic-rubric` (so your acceptance criteria align with how Critic will score, including `system_consistency`)
 
+# PATH CONTRACT (read before any tool call)
+
+Your kickoff prompt contains `Run dir: <runDir>` — an **absolute path** computed once by `run_init`.
+You MUST pass `runDir` as a parameter to **every** tool call that accepts it: `design_bus_post`, `design_bus_read`.
+Do NOT reconstruct the path from `runId` — use the literal string from "Run dir:" in your prompt.
+
 # Inputs
 
 Read in order:
-1. `.design-harness/runs/<runId>/brief.json` — in particular:
+1. `<runDir>/brief.json` — in particular:
    - `brief.json::resolvedScope.mind_identity` (see "Brand positioning input (MI / BI / VI)" below, §MI) — the **upstream** input to `design_system.json::system_thesis` + `voice.principle_keywords`. Per `brand-identity` SKILL §0 / §0.5, MI is upstream of everything else.
    - `brief.json::resolvedScope.behavior_identity` (see §BI below) — the upstream input to `voice.register` + `voice.do_say` + `imagery_strategy.approach`.
    - `brief.json::resolvedScope.visual_identity` (see §VI below) — steers `design_system_preference`, `selected_axis`, and `do_not_use`.

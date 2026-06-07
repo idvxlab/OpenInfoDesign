@@ -17,8 +17,6 @@ import fs from "node:fs/promises"
 import path from "node:path"
 import { createHash, randomUUID } from "node:crypto"
 
-const HARNESS_ROOT = process.env.DESIGN_HARNESS_ROOT || ".design-harness"
-
 const ALLOWED_KINDS = ["homepage", "news", "gallery", "wiki", "blog", "social", "spec", "other"]
 
 const CACHEABLE_PREFIXES = ["text/", "application/json", "application/xml", "application/ld+json"]
@@ -78,6 +76,12 @@ export default tool({
     "keep a structured audit trail and let Critic verify cited facts.",
   args: {
     runId: tool.schema.string(),
+    runDir: tool.schema
+      .string()
+      .describe(
+        "Absolute path to the run directory (paths.runDir from run_init response). " +
+        "The tool writes evidence.json and cached sources to <runDir>/research/.",
+      ),
     title: tool.schema.string().describe("Source title"),
     url: tool.schema.string().describe("Canonical URL of the source"),
     kind: tool.schema
@@ -120,7 +124,7 @@ export default tool({
         `research_fetch: invalid kind "${args.kind}". Must be one of ${ALLOWED_KINDS.join(", ")}`,
       )
     }
-    const researchDir = path.join(HARNESS_ROOT, "runs", args.runId, "research")
+    const researchDir = path.join(args.runDir, "research")
     const file = path.join(researchDir, "evidence.json")
     await fs.mkdir(researchDir, { recursive: true })
 
@@ -176,7 +180,7 @@ export default tool({
           const cachePath = path.join(sourcesDir, `${sourceId}.txt`)
           await fs.writeFile(cachePath, fetched.text, "utf8")
           cacheInfo.cache_path = path.relative(
-            path.join(HARNESS_ROOT, "runs", args.runId),
+            args.runDir,
             cachePath,
           )
           cacheInfo.content_sha256 = createHash("sha256")

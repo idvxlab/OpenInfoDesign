@@ -21,8 +21,6 @@ import fs from "node:fs/promises"
 import path from "node:path"
 import { randomUUID } from "node:crypto"
 
-const ROOT = process.env.DESIGN_HARNESS_ROOT || ".design-harness"
-
 const SENDER_AGENTS = [
   "design-primary",
   "design-research",
@@ -62,10 +60,9 @@ const CANONICAL_PHASES = new Set([
   "REPORT",
 ])
 
-async function busPath(runId: string): Promise<string> {
-  const dir = path.join(ROOT, "runs", runId)
-  await fs.mkdir(dir, { recursive: true })
-  return path.join(dir, "bus.jsonl")
+async function busPath(runDir: string): Promise<string> {
+  await fs.mkdir(runDir, { recursive: true })
+  return path.join(runDir, "bus.jsonl")
 }
 
 function assertSender(name: string): SenderName {
@@ -93,6 +90,12 @@ export const post = tool({
     "Use the canonical message types: kickoff, research_done, research_followup, plan_done, plan_clarification, plan_amendment, design_done, critique_pass, critique_fail, revision_request, status.",
   args: {
     runId: tool.schema.string().describe("The harness run identifier"),
+    runDir: tool.schema
+      .string()
+      .describe(
+        "Absolute path to the run directory (paths.runDir from run_init response). " +
+        "Messages are appended to <runDir>/bus.jsonl.",
+      ),
     from: tool.schema
       .string()
       .describe(
@@ -180,7 +183,7 @@ export const post = tool({
       throw new Error(`design_bus: patchList must be a JSON array`)
     }
 
-    const file = await busPath(args.runId)
+    const file = await busPath(args.runDir)
     const record = {
       messageId: randomUUID(),
       runId: args.runId,
@@ -220,6 +223,12 @@ export const read = tool({
     "Supports filtering by recipient (agent), type, minRound, and sinceMessageId.",
   args: {
     runId: tool.schema.string(),
+    runDir: tool.schema
+      .string()
+      .describe(
+        "Absolute path to the run directory (paths.runDir from run_init response). " +
+        "Messages are read from <runDir>/bus.jsonl.",
+      ),
     agent: tool.schema
       .string()
       .describe(
@@ -249,7 +258,7 @@ export const read = tool({
       .describe("Maximum messages to return (default 200, hard cap 1000)"),
   },
   async execute(args) {
-    const file = path.join(ROOT, "runs", args.runId, "bus.jsonl")
+    const file = path.join(args.runDir, "bus.jsonl")
     assertRecipient(args.agent)
     let raw: string
     try {

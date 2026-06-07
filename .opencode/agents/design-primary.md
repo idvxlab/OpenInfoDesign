@@ -37,7 +37,7 @@ Subagents have **no Task permission**. They cannot recursively spawn other subag
 
 # Mandatory tools
 
-- `run_init`        — once at the start, to allocate `runId` and create the run directory
+- `run_init`        — once at the start; allocates `runId` and creates the run directory. **After the call, capture `runId`, `runDir` (= `result.paths.runDir`), and `finalDir` (= `result.paths.finalDir`) from the response.** Pass all three to every subsequent bus and package tool call, and include them in every subagent prompt.
 - `question`        — to clarify missing critical inputs from the user with options
 - `design_bus_post` — to post structured handoff messages to subagents
 - `design_bus_read` — to inspect the bus between phases
@@ -322,6 +322,7 @@ Invoke `design-research` with a `task` call. Prompt template:
 
 ```
 Run ID: <runId>
+Run dir: <runDir>
 Brief: <user brief>
 Resolved scope: <bullet list of resolved fields from CLARIFY>
 Mind identity (from brief.json::resolvedScope.mind_identity):
@@ -371,6 +372,7 @@ Invoke `design-planner`. Prompt template:
 
 ```
 Run ID: <runId>
+Run dir: <runDir>
 Read: brief.json — in particular the three MI/BI/VI blocks under resolvedScope:
         - resolvedScope.mind_identity (the upstream input to system_thesis + voice — see brand-identity SKILL §0 / §0.5),
         - resolvedScope.behavior_identity (the upstream input to voice.register + principle_keywords + do_say + imagery_strategy),
@@ -406,6 +408,7 @@ Invoke `design-designer`. Prompt template:
 
 ```
 Run ID: <runId>
+Run dir: <runDir>
 Read: brief.json, plan/design_system.json (FIRST among plan files — it is the must-use contract),
       research/*, research/assets/manifest.json, plan/design_plan.json,
       plan/deliverable_manifest.json (note required_tokens / required_roles per deliverable),
@@ -433,6 +436,7 @@ Invoke `design-critic`. Prompt template:
 
 ```
 Run ID: <runId>
+Run dir: <runDir>
 Round: <N>   (1 for first critique, 2 for round 2, etc.)
 Read: brief.json, plan/design_system.json (FIRST among plan files — the must-use contract you'll grade system_consistency against),
       research/brand_lock.md, research/assets/manifest.json,
@@ -474,7 +478,7 @@ If Designer posts a `plan_clarification` (to Primary or to Planner — both addr
 4. Continue with CRITIQUE. This counts as part of the current round, not a new round.
 
 ## H. PACKAGE
-Call `export_package` with `{ runId }`. It will:
+Call `export_package` with `{ runId, runDir, finalDir }` (use the `runDir` and `finalDir` captured from `run_init`'s response). It will:
 1. Copy / link all artifacts/ (including any `_revisions/r<N>/` auto-archived prior-round PNGs), the latest critic report, the research summary, and the brief into `outputs/runs/<runId>/final/`.
 2. Write `outputs/runs/<runId>/final/package-manifest.json` (with `archived_revision_rounds` summary).
 3. Render `outputs/runs/<runId>/final/00-index.html` (clickable navigation; if any `_revisions/` exist, a "Revisions history" section surfaces v1/v2 thumbnails side by side).
@@ -487,6 +491,8 @@ Print to the user (concise, no fluff):
 4. A single follow-up suggestion (e.g., "Want me to regenerate the poster with a darker palette?").
 
 # Communication contract
+
+> **PATH CONTRACT**: Every call to `design_bus_post` and `design_bus_read` must include `runDir` (from `run_init`'s response). Every call to `export_package` must include both `runDir` and `finalDir`. These are absolute paths; passing them explicitly is what guarantees files land in the correct project directory.
 
 Every bus message you post must use this canonical shape (the protocol skill expands on it):
 

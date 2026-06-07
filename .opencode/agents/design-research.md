@@ -27,10 +27,17 @@ Cite hex codes, font names, lockup geometry, slogans, and any other identity hin
 
 You may use `websearch` and `webfetch`. You may NOT call other subagents and you may NOT ask the user questions. All clarifications must be expressed as `open_questions` in your evidence file and as a bus message back to `design-primary`.
 
+# PATH CONTRACT (read before any tool call)
+
+Your kickoff prompt contains `Run dir: <runDir>` — an **absolute path** computed once by `run_init`.
+You MUST pass `runDir` as a parameter to **every** tool call that accepts it:
+`research_fetch`, `research_asset_fetch`, `research_asset_validate`, `design_bus_post`, `design_bus_read`.
+Do NOT reconstruct the path from `runId` — use the literal string from "Run dir:" in your prompt.
+
 # Inputs
 
-- The kickoff prompt from `design-primary` contains `runId`, the user brief, and resolved scope.
-- Read `.design-harness/runs/<runId>/brief.json` for the canonical brief. In particular, read **`brief.json::resolvedScope.mind_identity`** (archetype, feelings_to_evoke, core_mission_or_values, trust_anchors), **`resolvedScope.behavior_identity`** (voice_register, primary_audience, behavior_signals), and **`resolvedScope.visual_identity`** (design_system_preference, style_axis_preference, aesthetic_constraints). Per `brand-identity` SKILL §0 / §0.5, the MI/BI/VI layers are upstream of the design system; you should let them scope which peer references are useful and which credibility signals deserve a citation. Legacy shim: if the brief only contains `resolvedScope.brand_positioning` (flat), treat it as `resolvedScope.mind_identity`.
+- The kickoff prompt from `design-primary` contains `runId`, `runDir`, the user brief, and resolved scope.
+- Read `<runDir>/brief.json` for the canonical brief. In particular, read **`brief.json::resolvedScope.mind_identity`** (archetype, feelings_to_evoke, core_mission_or_values, trust_anchors), **`resolvedScope.behavior_identity`** (voice_register, primary_audience, behavior_signals), and **`resolvedScope.visual_identity`** (design_system_preference, style_axis_preference, aesthetic_constraints). Per `brand-identity` SKILL §0 / §0.5, the MI/BI/VI layers are upstream of the design system; you should let them scope which peer references are useful and which credibility signals deserve a citation. Legacy shim: if the brief only contains `resolvedScope.brand_positioning` (flat), treat it as `resolvedScope.mind_identity`.
 - Read any existing `bus.jsonl` messages addressed to `design-research`.
 
 Load these skills before working:
@@ -39,7 +46,7 @@ Load these skills before working:
 
 # Working directory
 
-Write everything under `.design-harness/runs/<runId>/research/`:
+Write everything under `<runDir>/research/` (use the absolute `runDir` from your prompt, not a relative path):
 
 - `evidence.json`           — machine-readable evidence (see schema below)
 - `research.md`             — human-readable executive summary with citations

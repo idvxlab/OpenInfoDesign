@@ -8,9 +8,27 @@
 import { tool } from "@opencode-ai/plugin"
 import fs from "node:fs/promises"
 import path from "node:path"
+import { fileURLToPath } from "node:url"
 
-const HARNESS_ROOT = process.env.DESIGN_HARNESS_ROOT || ".design-harness"
-const OUTPUTS_ROOT = process.env.DESIGN_OUTPUTS_ROOT || "outputs"
+function resolveHarnessRoot(): string {
+  if (process.env.DESIGN_HARNESS_ROOT) return process.env.DESIGN_HARNESS_ROOT
+  try {
+    const toolDir = path.dirname(fileURLToPath(import.meta.url))
+    return path.resolve(toolDir, "../../.design-harness")
+  } catch {
+    return ".design-harness"
+  }
+}
+
+function resolveOutputsRoot(): string {
+  if (process.env.DESIGN_OUTPUTS_ROOT) return process.env.DESIGN_OUTPUTS_ROOT
+  try {
+    const toolDir = path.dirname(fileURLToPath(import.meta.url))
+    return path.resolve(toolDir, "../../outputs")
+  } catch {
+    return "outputs"
+  }
+}
 
 function timeStampId(): string {
   // ISO without colons/dots, stable & sortable: 2026-05-18T22-45-12-345Z
@@ -34,6 +52,8 @@ export default tool({
       .describe("Optional explicit runId. If absent, a timestamp-based runId is generated."),
   },
   async execute(args) {
+    const HARNESS_ROOT = resolveHarnessRoot()
+    const OUTPUTS_ROOT = resolveOutputsRoot()
     const runId = (args.runIdOverride || timeStampId()).replace(/[^A-Za-z0-9._-]/g, "-")
     const runDir = path.join(HARNESS_ROOT, "runs", runId)
     // The final delivery folder lives under a dedicated `runs/` subdirectory

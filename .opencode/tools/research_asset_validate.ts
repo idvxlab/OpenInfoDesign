@@ -31,9 +31,8 @@ import {
   getSipsDimensions,
   type AssetEntry,
   type AssetKind,
-} from "./research_asset_fetch"
+} from "./research_asset_fetch.ts"
 
-const HARNESS_ROOT = process.env.DESIGN_HARNESS_ROOT || ".design-harness"
 
 const ALLOWED_KINDS: AssetKind[] = ["logo", "campus", "application", "peer", "other"]
 
@@ -88,6 +87,12 @@ export default tool({
     "or protected reference, no errors).",
   args: {
     runId: tool.schema.string(),
+    runDir: tool.schema
+      .string()
+      .describe(
+        "Absolute path to the run directory (paths.runDir from run_init response). " +
+        "The tool reads and writes to <runDir>/research/assets/.",
+      ),
     minUsableAssets: tool.schema
       .number()
       .optional()
@@ -101,7 +106,7 @@ export default tool({
     const minUsable = Math.max(args.minUsableAssets ?? 4, 1)
     const requireLogo = args.requireLogo ?? true
 
-    const assetsDir = path.join(HARNESS_ROOT, "runs", args.runId, "research", "assets")
+    const assetsDir = path.join(args.runDir, "research", "assets")
     const manifestPath = path.join(assetsDir, "manifest.json")
     const issues: Issue[] = []
 

@@ -31,8 +31,6 @@ import os from "node:os"
 import { createHash } from "node:crypto"
 import { spawn } from "node:child_process"
 
-const HARNESS_ROOT = process.env.DESIGN_HARNESS_ROOT || ".design-harness"
-
 const ALLOWED_KINDS = ["logo", "campus", "application", "peer", "other"] as const
 export type AssetKind = (typeof ALLOWED_KINDS)[number]
 
@@ -292,6 +290,12 @@ export default tool({
     "Designer must NOT regenerate them.",
   args: {
     runId: tool.schema.string(),
+    runDir: tool.schema
+      .string()
+      .describe(
+        "Absolute path to the run directory (paths.runDir from run_init response). " +
+        "The tool downloads assets to <runDir>/research/assets/.",
+      ),
     id: tool.schema
       .string()
       .describe(
@@ -344,13 +348,7 @@ export default tool({
     const safeId = args.id.replace(/[^A-Za-z0-9._-]/g, "-").slice(0, 64) ||
       `asset-${Date.now()}`
 
-    const assetsDir = path.join(
-      HARNESS_ROOT,
-      "runs",
-      args.runId,
-      "research",
-      "assets",
-    )
+    const assetsDir = path.join(args.runDir, "research", "assets")
     await fs.mkdir(assetsDir, { recursive: true })
 
     const timeout = Math.min(Math.max(args.timeoutMs ?? 30_000, 1_000), 120_000)

@@ -30,8 +30,6 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { createHash } from "node:crypto"
 
-const HARNESS_ROOT = process.env.DESIGN_HARNESS_ROOT || ".design-harness"
-const OUTPUTS_ROOT = process.env.DESIGN_OUTPUTS_ROOT || "outputs"
 
 type ManifestItem = {
   path: string
@@ -519,10 +517,22 @@ export default tool({
     "Writes outputs/runs/<runId>/final/{00-index.html, package-manifest.json, 11-technical-notes.md}.",
   args: {
     runId: tool.schema.string(),
+    runDir: tool.schema
+      .string()
+      .describe(
+        "Absolute path to the run directory (paths.runDir from run_init response). " +
+        "Source of all artifacts, research, plan and review data to be packaged.",
+      ),
+    finalDir: tool.schema
+      .string()
+      .describe(
+        "Absolute path to the final output directory (paths.finalDir from run_init response). " +
+        "All packaged files and the index HTML are written here.",
+      ),
   },
   async execute(args) {
-    const runDir = path.join(HARNESS_ROOT, "runs", args.runId)
-    const finalDir = path.join(OUTPUTS_ROOT, "runs", args.runId, "final")
+    const runDir = args.runDir
+    const finalDir = args.finalDir
 
     // Clear stale outputs to honour the "overwrite on every call" protocol.
     await rmrf(finalDir)

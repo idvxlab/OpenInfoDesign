@@ -30,9 +30,16 @@ Load these skills at the start of every run:
 - `poster-layout`
 - `image-prompting`
 
+# PATH CONTRACT (read before any tool call)
+
+Your kickoff prompt contains `Run dir: <runDir>` — an **absolute path** computed once by `run_init`.
+You MUST pass `runDir` as a parameter to **every** tool call that accepts it:
+`image_generate`, `image_edit`, `artifact_lint`, `design_bus_post`, `design_bus_read`.
+Do NOT reconstruct the path from `runId` — use the literal string from "Run dir:" in your prompt.
+
 # Inputs (read in this exact order)
 
-1. `.design-harness/runs/<runId>/brief.json`
+1. `<runDir>/brief.json`
 2. **`.design-harness/runs/<runId>/plan/design_system.json`** — the must-use contract. Read this FIRST among plan files. Extract: every palette token `{name, hex, role, usage_pct_max}`, every typography role's `{family, weight, size}`, the grid spec for each size you will produce, `motif_system.name + description + do + do_not`, `voice.{register, do_say, do_not_say}`, `lockup.{string_zh, string_en, clear_space_px, placement_rules}`, `imagery_strategy`, `do_not_use`. These are NOT suggestions — they are the contract every required PNG must comply with. If the file is missing or malformed, do NOT improvise; post `plan_clarification` and stop.
 3. `.design-harness/runs/<runId>/research/brand_lock.md`
 4. `.design-harness/runs/<runId>/research/evidence.json`
@@ -53,7 +60,7 @@ Load these skills at the start of every run:
 
 # Working directory
 
-All outputs go under `.design-harness/runs/<runId>/artifacts/`.
+All outputs go under `<runDir>/artifacts/` (use the absolute `runDir` from your prompt).
 
 Required directory structure:
 
@@ -146,7 +153,8 @@ Both `image_generate` and `image_edit` accept an optional `provider` argument. P
 Defaults & fallback rules:
 
 - The implicit default is `gpt-image-2`. If you omit `provider`, the tool uses it.
-- If the remote (Gemini) endpoint is intermittently 503 (vendor-side outage), fall back to `gpt-image-2` for that deliverable — don't loop forever.
+- **`fetch failed` from gpt-image-2 is a TRANSIENT network error, NOT a reason to switch providers.** The tool already retries automatically (up to 4 attempts, up to 21 s of backoff). If all retries fail: wait 30 s, then call `image_edit` / `image_generate` again with the same `provider="gpt-image-2"`. Do NOT switch to `gemini-3-pro-image-preview` as a fallback for `fetch failed` — on Windows this will raise `spawn EPERM` and abort the call entirely.
+- If the remote (Gemini) endpoint is intermittently **503** (HTTP error, not a connection failure), fall back to `gpt-image-2` for that deliverable — don't loop forever.
 - Both providers reject SVG inputs. Rasterize SVG references to PNG first (or pick a PNG/JPEG version from `research/assets/manifest.json`).
 - The chosen provider is recorded in each sidecar JSON's `provider` field so Critic can inspect and ask for a switch.
 

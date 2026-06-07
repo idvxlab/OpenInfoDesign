@@ -14,6 +14,8 @@
     "deck:figures": "DESIGN_IMAGE_BACKEND=codex tsx scripts/generate_tech_slides.ts",
     "deck:pptx": "tsx scripts/build_pptx.ts",
     "deck:build": "DESIGN_IMAGE_BACKEND=codex tsx scripts/generate_tech_slides.ts && tsx scripts/build_pptx.ts",
+    "test-generate": "tsx scripts/test-generate.ts",
+    "test-edit": "tsx scripts/test-edit.ts",
     "validate-image-tools": "DESIGN_IMAGE_BACKEND=codex tsx scripts/validate_image_tools.ts",
     "validate-research-asset-format": "tsx scripts/validate_research_asset_format.ts",
     "validate-research-asset-quality": "tsx scripts/validate_research_asset_quality.ts",

@@ -43,8 +43,13 @@ import fs from "node:fs/promises"
 import fsSync from "node:fs"
 import path from "node:path"
 import { createHash } from "node:crypto"
+import { fileURLToPath } from "node:url"
 
-const HARNESS_ROOT = process.env.DESIGN_HARNESS_ROOT || ".design-harness"
+// The run directory (HARNESS_ROOT/runs/<runId>) is now passed explicitly via
+// args.runDir (computed once by run_init and threaded through all tool calls).
+// This ensures a single source of truth: run_init resolves the absolute path,
+// and every downstream tool uses what it was given — no independent path
+// computation needed here.
 
 /**
  * Lazily load `.env` into process.env at tool-execute time.
@@ -71,9 +76,34 @@ let dotEnvLoaded = false
 function ensureDotEnvLoaded(): void {
   if (dotEnvLoaded) return
   dotEnvLoaded = true
+
+  // Build the list of directories to search. We try import.meta.url FIRST
+  // because the opencode desktop sidecar's process.cwd() is NOT the project
+  // directory — the sidecar serves all workspaces from a fixed CWD. Using the
+  // tool file's own path (which is always under <project>/.opencode/tools/) we
+  // can reliably locate the project root regardless of how opencode was started.
+  const searchDirs: string[] = []
+
+  try {
+    // Tool lives at <project>/.opencode/tools/<name>.ts
+    // dirname × 1 → .opencode/tools/  ×2 → .opencode/  ×3 → project root
+    const toolDir = path.dirname(fileURLToPath(import.meta.url))
+    searchDirs.push(path.resolve(toolDir, "../../"))
+  } catch {
+    // import.meta.url unavailable (e.g. CommonJS shim); fall through to cwd walk
+  }
+
+  // Fall back: walk up from process.cwd() (works when launched via start.sh)
   let dir = process.cwd()
   for (let depth = 0; depth < 6; depth++) {
-    const candidate = path.join(dir, ".env")
+    searchDirs.push(dir)
+    const parent = path.dirname(dir)
+    if (parent === dir) break
+    dir = parent
+  }
+
+  for (const searchDir of searchDirs) {
+    const candidate = path.join(searchDir, ".env")
     try {
       const raw = fsSync.readFileSync(candidate, "utf8")
       for (const line of raw.split(/\r?\n/)) {
@@ -92,15 +122,13 @@ function ensureDotEnvLoaded(): void {
         // Never overwrite an explicit env value (launcher / test injection wins).
         if (!process.env[k]) process.env[k] = v
       }
-      return
+      return // found and loaded
     } catch {
-      // .env not present in this dir; ascend
+      // .env not present in this dir; try next
     }
-    const parent = path.dirname(dir)
-    if (parent === dir) break
-    dir = parent
   }
 }
+
 
 const PROVIDER_GPT = "gpt-image-2"
 const PROVIDER_GEMINI = "gemini-3-pro-image-preview"
@@ -480,6 +508,12 @@ export default tool({
     "Designer is the primary caller; other agents must not invoke this.",
   args: {
     runId: tool.schema.string().describe("Harness run identifier"),
+    runDir: tool.schema
+      .string()
+      .describe(
+        "Absolute path to the run directory (paths.runDir from run_init response). " +
+        "The tool writes images to <runDir>/artifacts/generated-images/.",
+      ),
     id: tool.schema
       .string()
       .describe(
@@ -548,7 +582,7 @@ export default tool({
       )
     }
 
-    const artifactsDir = path.join(HARNESS_ROOT, "runs", args.runId, "artifacts")
+    const artifactsDir = path.join(args.runDir, "artifacts")
     const outDir = path.join(artifactsDir, "generated-images")
     await fs.mkdir(outDir, { recursive: true })
 

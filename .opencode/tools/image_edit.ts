@@ -40,8 +40,11 @@ import fs from "node:fs/promises"
 import fsSync from "node:fs"
 import path from "node:path"
 import { createHash } from "node:crypto"
+import { fileURLToPath } from "node:url"
 
-const HARNESS_ROOT = process.env.DESIGN_HARNESS_ROOT || ".design-harness"
+// The run directory is now passed explicitly via args.runDir (computed once by
+// run_init and threaded through all tool calls). No independent path resolution
+// is needed here — the tool simply writes to args.runDir/artifacts/edits/.
 
 /**
  * Lazily load `.env` into process.env at tool-execute time.
@@ -69,9 +72,37 @@ let dotEnvLoaded = false
 function ensureDotEnvLoaded(): void {
   if (dotEnvLoaded) return
   dotEnvLoaded = true
+
+  // Build the list of directories to search. We try import.meta.url FIRST
+  // because the opencode desktop sidecar's process.cwd() is NOT the project
+  // directory — the sidecar serves all workspaces from a fixed CWD. Using the
+  // tool file's own path (which is always under <project>/.opencode/tools/) we
+  // can reliably locate the project root regardless of how opencode was started.
+  //
+  // Mirrors the helper in image_generate.ts; duplicated to keep each tool file
+  // self-contained.
+  const searchDirs: string[] = []
+
+  try {
+    // Tool lives at <project>/.opencode/tools/<name>.ts
+    // dirname × 1 → .opencode/tools/  ×2 → .opencode/  ×3 → project root
+    const toolDir = path.dirname(fileURLToPath(import.meta.url))
+    searchDirs.push(path.resolve(toolDir, "../../"))
+  } catch {
+    // import.meta.url unavailable (e.g. CommonJS shim); fall through to cwd walk
+  }
+
+  // Fall back: walk up from process.cwd() (works when launched via start.sh)
   let dir = process.cwd()
   for (let depth = 0; depth < 6; depth++) {
-    const candidate = path.join(dir, ".env")
+    searchDirs.push(dir)
+    const parent = path.dirname(dir)
+    if (parent === dir) break
+    dir = parent
+  }
+
+  for (const searchDir of searchDirs) {
+    const candidate = path.join(searchDir, ".env")
     try {
       const raw = fsSync.readFileSync(candidate, "utf8")
       for (const line of raw.split(/\r?\n/)) {
@@ -90,15 +121,13 @@ function ensureDotEnvLoaded(): void {
         // Never overwrite an explicit env value (launcher / test injection wins).
         if (!process.env[k]) process.env[k] = v
       }
-      return
+      return // found and loaded
     } catch {
-      // .env not present in this dir; ascend
+      // .env not present in this dir; try next
     }
-    const parent = path.dirname(dir)
-    if (parent === dir) break
-    dir = parent
   }
 }
+
 
 const PROVIDER_GPT = "gpt-image-2"
 const PROVIDER_GEMINI = "gemini-3-pro-image-preview"
@@ -361,7 +390,14 @@ async function callCodexEditBackend(
     return form
   }
 
-  const maxAttempts = 3
+  // 4 attempts with exponential backoff starting at 3 s (3 s, 6 s, 12 s).
+  // The higher base (vs the 750 ms default) is necessary for third-party relay
+  // APIs (e.g. openai-hub.com) that enforce per-IP rate windows of 10–60 s:
+  // a short 750 ms pause is almost always still inside the window and so all
+  // retries fail. 3 s gives the relay a chance to drain, and 12 s covers most
+  // single-minute rate-limit windows.
+  const maxAttempts = 4
+  const BASE_BACKOFF_MS = 3_000
   let res: Response | null = null
   let lastErr: unknown = null
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -384,7 +420,7 @@ async function callCodexEditBackend(
         break
       }
       await r.text().catch(() => "")
-      const backoff = 750 * 2 ** (attempt - 1)
+      const backoff = BASE_BACKOFF_MS * 2 ** (attempt - 1)
       console.warn(
         `[image_edit] HTTP ${r.status}; retrying in ${backoff}ms (attempt ${attempt}/${maxAttempts - 1})`,
       )
@@ -392,7 +428,7 @@ async function callCodexEditBackend(
     } catch (e) {
       lastErr = e
       if (attempt === maxAttempts) throw e
-      const backoff = 750 * 2 ** (attempt - 1)
+      const backoff = BASE_BACKOFF_MS * 2 ** (attempt - 1)
       console.warn(
         `[image_edit] network error: ${(e as Error).message}; retrying in ${backoff}ms (attempt ${attempt}/${maxAttempts - 1})`,
       )
@@ -562,6 +598,12 @@ export default tool({
     "and is marked `allowed_for_edit: true` in research/assets/manifest.json.",
   args: {
     runId: tool.schema.string().describe("Harness run identifier"),
+    runDir: tool.schema
+      .string()
+      .describe(
+        "Absolute path to the run directory (paths.runDir from run_init response). " +
+        "The tool writes edited images to <runDir>/artifacts/edits/.",
+      ),
     id: tool.schema
       .string()
       .describe(
@@ -638,7 +680,7 @@ export default tool({
       )
     }
 
-    const runDir = path.join(HARNESS_ROOT, "runs", args.runId)
+    const runDir = args.runDir
     const artifactsDir = path.join(runDir, "artifacts")
     const editsDir = path.join(artifactsDir, "edits")
     await fs.mkdir(editsDir, { recursive: true })

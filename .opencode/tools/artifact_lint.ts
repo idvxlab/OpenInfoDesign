@@ -23,8 +23,6 @@ import { tool } from "@opencode-ai/plugin"
 import fs from "node:fs/promises"
 import path from "node:path"
 
-const HARNESS_ROOT = process.env.DESIGN_HARNESS_ROOT || ".design-harness"
-
 const PLACEHOLDER_PATTERNS = [
   /\blorem ipsum\b/i,
   /\bsample headline\b/i,
@@ -385,9 +383,15 @@ export default tool({
     "Designer must call this before posting design_done.",
   args: {
     runId: tool.schema.string(),
+    runDir: tool.schema
+      .string()
+      .describe(
+        "Absolute path to the run directory (paths.runDir from run_init response). " +
+        "The tool reads artifacts, plan manifests and research assets from this directory.",
+      ),
   },
   async execute(args) {
-    const runDir = path.join(HARNESS_ROOT, "runs", args.runId)
+    const runDir = args.runDir
     const artifactsDir = path.join(runDir, "artifacts")
     const planManifestPath = path.join(runDir, "plan", "deliverable_manifest.json")
     const artifactManifestPath = path.join(artifactsDir, "artifact-manifest.json")

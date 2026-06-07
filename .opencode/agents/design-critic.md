@@ -26,10 +26,16 @@ Load skills:
 - `critic-rubric`
 - `brand-identity` (so your aesthetic verdict is grounded in principles, not taste)
 
+# PATH CONTRACT (read before any tool call)
+
+Your kickoff prompt contains `Run dir: <runDir>` — an **absolute path** computed once by `run_init`.
+You MUST pass `runDir` as a parameter to **every** tool call that accepts it: `design_bus_post`, `design_bus_read`.
+Do NOT reconstruct the path from `runId` — use the literal string from "Run dir:" in your prompt.
+
 # Inputs
 
 Read in order:
-1. `.design-harness/runs/<runId>/brief.json`
+1. `<runDir>/brief.json`
 2. **`.design-harness/runs/<runId>/plan/design_system.json`** — the must-use contract. Read this FIRST among plan files. You will grade `system_consistency` against this single source of truth. Note every palette token name + hex, every typography role, motif name, lockup strings, and `do_not_use` items.
 3. `.design-harness/runs/<runId>/research/brand_lock.md`
 4. `.design-harness/runs/<runId>/research/evidence.json`
