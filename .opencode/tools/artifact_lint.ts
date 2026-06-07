@@ -375,12 +375,14 @@ export default tool({
   description:
     "Lint every artifact for a run. Verifies: plan/design_system.json exists & passes schema " +
     "(palette tokens, typography roles, motif, voice, lockup); plan/deliverable_manifest.json " +
-    "exists & has ≥ 10 deliverables whose required_tokens reference real palette names; " +
+    "exists & has ≥ min_items deliverables whose required_tokens reference real palette names " +
+    "(min_items defaults to 10 for full-set runs; set lower for user-specified quantity runs " +
+    "e.g. min_items=2 for a single-image run); " +
     "each required deliverable is on disk; artifacts/00-gallery.html exists and embeds every " +
-    "required PNG; artifacts/ contains ≥ 10 PNGs; no required PNG silently replaces a " +
-    "`do_not_replace` reference asset; and every required PNG sidecar prompt cites the design " +
-    "system's tokens / roles / motif / lockup as required by the deliverable manifest. " +
-    "Designer must call this before posting design_done.",
+    "required PNG; artifacts/ contains at least as many PNGs as declared required in the manifest; " +
+    "no required PNG silently replaces a `do_not_replace` reference asset; and every required PNG " +
+    "sidecar prompt cites the design system's tokens / roles / motif / lockup as required by the " +
+    "deliverable manifest. Designer must call this before posting design_done.",
   args: {
     runId: tool.schema.string(),
     runDir: tool.schema
@@ -651,16 +653,22 @@ export default tool({
       }
     }
 
-    // 4. Require ≥ 10 PNGs under artifacts/ (excluding sidecar .json files).
+    // 4. Require ≥ N PNGs under artifacts/ (excluding sidecar .json files), where N
+    //    equals the number of required PNG deliverables declared in the manifest.
+    //    For a full set this is typically 10; for user-specified smaller runs it is
+    //    whatever the manifest declares (min_items - 1 HTML entry, or at least 1).
+    //    The check is intentionally driven by requiredPngPaths so that Planner's
+    //    choice of min_items propagates here automatically.
     const allArtifactFiles = await listAllFiles(artifactsDir)
     const pngFiles = allArtifactFiles.filter(
       (f) => f.toLowerCase().endsWith(".png") && !f.toLowerCase().endsWith(".json"),
     )
-    if (pngFiles.length < 10) {
+    const minPngCount = Math.max(requiredPngPaths.length, 1)
+    if (pngFiles.length < minPngCount) {
       report.errors.push({
         file: artifactsDir,
         rule: "png.count.too_few",
-        detail: `Expected ≥ 10 PNG files under artifacts/, found ${pngFiles.length}.`,
+        detail: `Expected ≥ ${minPngCount} PNG file(s) under artifacts/ (matches required PNG deliverables in deliverable_manifest.json), found ${pngFiles.length}.`,
       })
       report.ok = false
     }

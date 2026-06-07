@@ -33,7 +33,7 @@ For a given `runId`, the canonical layout is:
 │   ├── design_plan.json
 │   ├── acceptance_criteria.md
 │   ├── task_breakdown.md
-│   └── deliverable_manifest.json   # ≥ 10 PNGs + 1 gallery HTML; per-deliverable token allocations
+│   └── deliverable_manifest.json   # min_items total (default ≥ 11 = 10 PNGs + 1 gallery; user-specified quantity runs may be fewer); per-deliverable token allocations
 ├── artifacts/                      # Designer-owned; the curated PNG image set
 │   ├── 00-gallery.html             # the ONLY HTML deliverable (self-contained)
 │   ├── generated-images/           # output of image_generate (LATEST revision)
@@ -137,7 +137,7 @@ Routing invariants:
 | Phase      | Done means                                                                                                   |
 | ---------- | ------------------------------------------------------------------------------------------------------------ |
 | RESEARCH   | evidence.json, research.md, brand_lock.md, AND research/assets/manifest.json exist; ≥ 3 reference binaries downloaded; `research_done` posted |
-| PLAN       | `plan/design_system.json` exists & passes schema (≥ 4 palette tokens, all required typography roles, grid, motif, voice, lockup, asset_usage_policy); the other four plan files exist & parse; `deliverable_manifest.json` lists ≥ 10 PNGs + 1 gallery HTML AND every PNG entry's `required_tokens` cite token names from `design_system.json`; `plan_done` posted |
+| PLAN       | `plan/design_system.json` exists & passes schema (≥ 4 palette tokens, all required typography roles, grid, motif, voice, lockup, asset_usage_policy); the other four plan files exist & parse; `deliverable_manifest.json::min_items` reflects the intended count (default ≥ 11 = 10 PNGs + 1 gallery; set lower for user-specified quantity runs) AND every PNG entry's `required_tokens` cite token names from `design_system.json`; `plan_done` posted |
 | DESIGN     | Every required PNG + 00-gallery.html exists; `artifact_lint` returns `ok: true`; `design_done` posted        |
 | CRITIQUE   | `review/critique_round_<N>.{json,md}` exist; one of `critique_pass`/`critique_fail` posted                   |
 | PACKAGE    | `outputs/runs/<runId>/final/00-index.html` exists; `package-manifest.json` exists; gallery is linked; any `artifacts/_revisions/r<N>/` archived earlier rounds are copied along |

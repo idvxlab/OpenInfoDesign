@@ -13,7 +13,7 @@ metadata:
 
 | Dimension                    | What it scores                                                                                                | Threshold |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------- | --------- |
-| `requirement_coverage`       | Every deliverable in `plan/deliverable_manifest.json` is present (≥ 10 PNGs + 00-gallery.html) and on-brief    | ≥ 4       |
+| `requirement_coverage`       | Every deliverable declared in `plan/deliverable_manifest.json` is present (all required PNGs + `00-gallery.html`) and on-brief. The count is driven by `min_items`; default full set is 10 PNGs, but user-specified runs may have fewer.    | ≥ 4       |
 | `research_compliance`        | Designer respected `research/brand_lock.md` and cited facts from `research/evidence.json`                      | ≥ 4       |
 | `non_duplication`            | No replacement of any reference asset flagged `do_not_replace: true`; no copied marks                          | = 5       |
 | `reference_grounding`        | Each generated PNG ties back to a Research asset (used by `image_edit`) or a Research fact in the prompt       | ≥ 4       |
@@ -37,7 +37,7 @@ metadata:
 
 1. A required PNG or `00-gallery.html` is missing or empty.
 2. `non_duplication < 5` while plan mode is `extension` — **Designer regenerated any asset flagged `do_not_replace: true`**.
-3. Fewer than 10 PNG files exist under `artifacts/` (excluding sidecars).
+3. Fewer PNG files exist under `artifacts/` than the number of required PNG deliverables declared in `plan/deliverable_manifest.json` (i.e. `artifact_lint` stat `required_png_count`). Use `artifact_lint`'s `stats.required_png_count` as the floor — do NOT hard-code 10.
 4. `00-gallery.html` does not embed every required PNG.
 5. `artifact_lint` returns `ok: false` after Designer claimed `design_done`.
 6. Gallery HTML has external `https://` references, `<script>` blocks, or other non-self-contained content.

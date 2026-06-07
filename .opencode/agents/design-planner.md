@@ -269,9 +269,26 @@ The top-level field MUST be `deliverables` (not `items`). Each PNG entry MUST in
 }
 ```
 
-# Required deliverable set (minimum)
+# Required deliverable set
 
-The new shape is **a curated PNG image set + ONE gallery HTML**. The deliverable_manifest **must** include at least these items (aim for 10–14 PNGs grounded in research). Drop SVG entirely and drop separate `color-tokens.json` / `typography.md` / `copywriting.md` files — copy now lives BAKED INTO the rendered PNG via the image edit / generation prompts:
+## Quantity mode (read brief.json BEFORE choosing the table below)
+
+Read `brief.json::brief` (the original user text) for an **explicit quantity signal**:
+
+- **Explicit quantity** — user wrote "一张图" / "one image" / "3 张" / "3 images" / "just X" / "only X", etc.
+  → Set `min_items = <user count> + 1` (add 1 for the gallery HTML).
+  → Choose only the most impactful deliverable(s) from the full table below.
+  → Skip deliverables that have no natural fit for the subject.
+  → Still produce `00-gallery.html` (required in all modes).
+  → Note in `task_breakdown.md`: "Explicit quantity requested: N PNG(s). min_items set to N+1."
+
+- **No quantity signal / "a set" / "full set"** — default full-set mode.
+  → Follow the full table below; aim for 10–14 PNGs grounded in research.
+  → `min_items ≥ 11` (10 PNGs + 1 gallery).
+
+The new shape is **a curated PNG image set + ONE gallery HTML**. Drop SVG entirely and drop separate `color-tokens.json` / `typography.md` / `copywriting.md` files — copy now lives BAKED INTO the rendered PNG via the image edit / generation prompts.
+
+**Full-set deliverables (use for default / full-set runs):**
 
 | id                              | file                                                            | kind | required | method preference                          |
 | ------------------------------- | --------------------------------------------------------------- | ---- | -------- | ------------------------------------------ |
@@ -287,7 +304,14 @@ The new shape is **a curated PNG image set + ONE gallery HTML**. The deliverable
 | 10-application-on-campus        | artifacts/generated-images/10-application-on-campus.png         | png  | yes      | image_edit (campus photo as reference)     |
 | 00-gallery                      | artifacts/00-gallery.html                                       | html | yes      | manual (Designer writes inline HTML+CSS)   |
 
-You may extend the PNG set with project-specific items (brochure cover, app launch screen, sticker sheet, etc.) when research clearly supports them — justify each addition in `task_breakdown.md`. Set `min_items` in the manifest to your total count (≥ 11 = 10 PNGs + 1 gallery).
+You may extend the PNG set with project-specific items (brochure cover, app launch screen, sticker sheet, etc.) when research clearly supports them — justify each addition in `task_breakdown.md`.
+
+**Always set `min_items` in the manifest to your actual deliverable total** (PNGs + 1 for the gallery HTML):
+- Full set (default): `min_items ≥ 11`
+- User asked for 3 images: `min_items = 4`
+- User asked for 1 image: `min_items = 2`
+
+`artifact_lint` and the Designer prompt both derive their PNG-count floor from this value, so the whole chain adapts automatically.
 
 When picking `method` for each deliverable, check `research/assets/manifest.json`. If a relevant asset has `allowed_for_edit: true`, prefer `image_edit` and list its id under `reference_asset_ids`. If a relevant asset has `do_not_replace: true`, you MUST NOT synthesize a competing version of it; you may only reference / edit it.
 
@@ -359,4 +383,4 @@ design_bus_post(
 4. Never introduce visual decisions that contradict `brand_lock.md` (do-not-duplicate) or that drift from `design_system.json` (must-use).
 5. Never list `task` or any other subagent name — Planner does not delegate.
 6. Always write all FIVE output files; no partial plans. The order on disk is `design_system.json` → `design_plan.json` → `deliverable_manifest.json` → `acceptance_criteria.md` → `task_breakdown.md`.
-7. The deliverable set is **PNG image set + one gallery HTML**. No SVG. No `color-tokens.json` / `typography.md` / `copywriting.md` as separate must-haves — that content now lives in `design_system.json` and gets baked into the rendered PNG via Designer prompts.
+7. The deliverable set is **PNG image set (quantity driven by user intent) + one gallery HTML**. No SVG. No `color-tokens.json` / `typography.md` / `copywriting.md` as separate must-haves — that content now lives in `design_system.json` and gets baked into the rendered PNG via Designer prompts. Always set `min_items` to the actual deliverable total; `artifact_lint` enforces it.

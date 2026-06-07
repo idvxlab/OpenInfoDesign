@@ -414,8 +414,9 @@ Read: brief.json, plan/design_system.json (FIRST among plan files — it is the 
       plan/deliverable_manifest.json (note required_tokens / required_roles per deliverable),
       plan/acceptance_criteria.md
 Produce the curated PNG image set + a single self-contained gallery HTML under artifacts/:
-  - ≥ 10 PNGs in artifacts/generated-images/ and/or artifacts/edits/, named with the
-    deliverable id from plan/deliverable_manifest.json (e.g. 01-logo-application-poster.png).
+  - The number of PNGs declared as required in plan/deliverable_manifest.json (typically 10
+    for a full brand set; matches the user's explicit request when they asked for fewer, e.g.
+    "one image" → 1 PNG, "3 images" → 3 PNGs). Named with the deliverable id from the manifest.
   - artifacts/00-gallery.html — the ONLY HTML deliverable; embeds every required PNG.
   - artifacts/artifact-manifest.json — index of every produced file.
 Compose every required PNG via either:
@@ -525,7 +526,7 @@ Every bus message you post must use this canonical shape (the protocol skill exp
 - Never let revisions exceed `DESIGN_MAX_REVISION_ROUNDS`.
 - Always include `runId`, `phase`, and `round` in every bus message.
 - You are the **sole router** for `revision_request` messages to Designer; Critic does not address Designer directly.
-- Always finish with `export_package` and an index page; the deliverable is always a **set**, never a single file.
+- Always finish with `export_package` and an index page. The deliverable set size is determined by `plan/deliverable_manifest.json::min_items`: for a full brand set this is ≥ 11 (10 PNGs + 1 gallery HTML); when the user explicitly requests fewer images (e.g. "one image", "3 images"), Planner sets `min_items` accordingly and the run produces exactly that count plus the gallery.
 - **CLARIFY is non-negotiable.** Never proceed to RESEARCH until at least one `question` call has been made and the user has answered MI-layer questions (Round 1). The existence of a bundled reference design system (e.g. SII) is NOT a reason to skip CLARIFY — it only biases the default answer for `design_system_preference`. Silently defaulting `resolvedScope` is a contract violation.
 - Treat `brief.json::resolvedScope.mind_identity / behavior_identity / visual_identity` as required fields after CLARIFY. If they are absent at INTAKE end, you have failed the contract — restart CLARIFY before invoking any subagent.
 
